@@ -1,0 +1,35 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Maya Chen",
+      "status": "active",
+      "recentActivity": "Published the first-time contributor checklist.",
+      "priority": "high",
+      "summary": "A simpler path from first visit to a confident first pull request."
+    },
+    {
+      "name": "Design System Refresh",
+      "owner": "Jon Bell",
+      "status": "planned",
+      "recentActivity": "Collected component feedback from three product teams.",
+      "priority": "medium",
+      "summary": "Align shared interface patterns and document accessible usage."
+    },
+    {
+      "name": "Data Export Reliability",
+      "owner": "Priya Nair",
+      "status": "blocked",
+      "recentActivity": "Waiting on the infrastructure access review.",
+      "priority": "critical"
+    },
+    {
+      "name": "Quarterly Impact Review",
+      "owner": "Luis Romero",
+      "status": "complete",
+      "recentActivity": "Shared the final outcomes with the leadership team.",
+      "priority": "low",
+      "summary": "A concise record of outcomes, learnings, and next-quarter opportunities."
+    }
+  ]
+}

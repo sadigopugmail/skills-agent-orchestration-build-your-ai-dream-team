@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A contributor-friendly view of current project health and activity.">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-shell header-content">
+      <a class="brand" href="index.html" aria-label="Project Pulse home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Project Pulse</span>
+      </a>
+      <p class="header-note">A clear view of work in motion</p>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Team workspace</p>
+      <h1 id="page-title">Project Pulse</h1>
+      <p class="intro-copy">See what is moving, who is leading it, and where contributors can make the biggest impact.</p>
+    </section>
+
+    <section class="dashboard" aria-labelledby="projects-heading">
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">Current portfolio</p>
+          <h2 id="projects-heading">Projects</h2>
+        </div>
+        <p class="dashboard-count" id="project-count">Loading projects…</p>
+      </div>
+      <div class="state-message" id="state-message" role="status">Loading project data…</div>
+      <div class="project-grid" id="project-grid"></div>
+    </section>
+  </main>
+
+  <footer class="page-shell site-footer">
+    <p>Project Pulse · Built for thoughtful, visible progress</p>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const allowedStatuses = new Set(["planned", "active", "blocked", "complete"]);
+      const allowedPriorities = new Set(["low", "medium", "high", "critical"]);
+      const grid = document.getElementById("project-grid");
+      const message = document.getElementById("state-message");
+      const count = document.getElementById("project-count");
+
+      function displayValue(value) {
+        return typeof value === "string" ? value.trim() : "";
+      }
+
+      function validateProjects(payload) {
+        if (!payload || !Array.isArray(payload.projects)) {
+          throw new Error("Project data must contain a top-level projects array.");
+        }
+        payload.projects.forEach(function (project, index) {
+          const label = "Project " + (index + 1);
+          ["name", "owner", "status", "recentActivity", "priority"].forEach(function (field) {
+            if (!displayValue(project[field])) {
+              throw new Error(label + " is missing a required " + field + " value.");
+            }
+          });
+          if (!allowedStatuses.has(project.status)) {
+            throw new Error(label + " has an invalid status. Use planned, active, blocked, or complete.");
+          }
+          if (!allowedPriorities.has(project.priority)) {
+            throw new Error(label + " has an invalid priority. Use low, medium, high, or critical.");
+          }
+        });
+        return payload.projects;
+      }
+
+      function makeText(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function renderProjects(projects) {
+        grid.replaceChildren();
+        if (!projects.length) {
+          count.textContent = "0 projects";
+          message.className = "state-message state-message--empty";
+          message.textContent = "No projects are available yet. Check back when your team has added its first project.";
+          message.hidden = false;
+          return;
+        }
+
+        count.textContent = projects.length + (projects.length === 1 ? " project" : " projects");
+        message.hidden = true;
+        projects.forEach(function (project) {
+          const card = document.createElement("article");
+          card.className = "project-card";
+
+          const cardHeader = document.createElement("div");
+          cardHeader.className = "project-card__header";
+          cardHeader.appendChild(makeText("p", "project-card__kicker", project.owner));
+          cardHeader.appendChild(makeText("h3", "project-card__title", project.name));
+
+          const badges = document.createElement("div");
+          badges.className = "project-card__badges";
+          badges.appendChild(makeText("span", "status status--" + project.status, "Status: " + project.status));
+          badges.appendChild(makeText("span", "priority priority--" + project.priority, "Priority: " + project.priority));
+          cardHeader.appendChild(badges);
+          card.appendChild(cardHeader);
+
+          const summary = displayValue(project.summary) || "No summary provided.";
+          card.appendChild(makeText("p", "project-card__summary", summary));
+
+          const activity = document.createElement("div");
+          activity.className = "project-card__activity";
+          activity.appendChild(makeText("span", "activity-label", "Recent activity"));
+          activity.appendChild(makeText("p", "activity-text", project.recentActivity));
+          card.appendChild(activity);
+          grid.appendChild(card);
+        });
+      }
+
+      function showError(error) {
+        grid.replaceChildren();
+        count.textContent = "Data unavailable";
+        message.hidden = false;
+        message.className = "state-message state-message--error";
+        message.textContent = "We couldn’t load the project dashboard. " + error.message;
+      }
+
+      fetch("project-data.json")
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("The data file returned HTTP " + response.status + ".");
+          }
+          return response.json();
+        })
+        .then(function (payload) {
+          renderProjects(validateProjects(payload));
+        })
+        .catch(showError);
+    }());
+  </script>
+</body>
+</html>
